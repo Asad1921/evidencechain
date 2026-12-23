@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <title>EvidenceChain — Digital Evidence Integrity &amp; Chain of Custody</title>
+    <!-- GitHub Pages SPA: restore path that was encoded by 404.html -->
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var p = params.get('p');
+        if (p) {
+          var h = params.get('h');
+          window.history.replaceState(
+            null, null,
+            window.location.pathname.replace(/\/$/, '') + '/' + p + (h ? '#' + h : '')
+          );
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+PASS  New local installation, migrations, prompted password, sign in and Vite API proxy.
+PASS  Seed counts {'checks': 2, 'cases': 1, 'evidence_items': 3, 'custody_events': 7, 'users': 5, 'audit_entries': 5}
+PASS  Only admin can sign in with the initial password.

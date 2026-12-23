@@ -1,0 +1,179 @@
+newman
+
+EvidenceChain lab walkthrough
+
+→ Service health
+  GET http://127.0.0.1:8000/api/v1/health [200 OK, 651B, 36ms]
+  ✓  HTTP 200
+  ✓  Database ready
+
+→ Sign in to the lab
+  POST http://127.0.0.1:8000/api/v1/auth/login [200 OK, 950B, 333ms]
+  ✓  HTTP 200
+
+→ Current user
+  GET http://127.0.0.1:8000/api/v1/auth/me [200 OK, 579B, 8ms]
+  ✓  HTTP 200
+  ✓  Admin role
+
+→ Find the analyst
+  GET http://127.0.0.1:8000/api/v1/users/directory [200 OK, 986B, 40ms]
+  ✓  HTTP 200
+
+→ Add an auditor
+  POST http://127.0.0.1:8000/api/v1/users [201 Created, 666B, 248ms]
+  ✓  HTTP 201
+  ✓  No credentials in output
+
+→ Sign in as new user
+  POST http://127.0.0.1:8000/api/v1/auth/login [200 OK, 1.09kB, 201ms]
+  ✓  HTTP 200
+  ✓  Auditor assigned
+
+→ Change role
+  PATCH http://127.0.0.1:8000/api/v1/users/6d0def3f-99a9-4871-b1f5-97b003f8fec1 [200 OK, 661B, 24ms]
+  ✓  HTTP 200
+  ✓  Role updated
+
+→ Disable test account
+  PATCH http://127.0.0.1:8000/api/v1/users/6d0def3f-99a9-4871-b1f5-97b003f8fec1 [200 OK, 662B, 19ms]
+  ✓  HTTP 200
+  ✓  Access disabled
+
+→ Disabled account cannot sign in
+  POST http://127.0.0.1:8000/api/v1/auth/login [403 Forbidden, 413B, 19ms]
+  ✓  HTTP 403
+
+→ Dashboard
+  GET http://127.0.0.1:8000/api/v1/dashboard/stats [200 OK, 5.52kB, 134ms]
+  ✓  HTTP 200
+  ✓  30 UTC days
+
+→ Create case
+  POST http://127.0.0.1:8000/api/v1/cases [201 Created, 716B, 34ms]
+  ✓  HTTP 201
+
+→ List cases
+  GET http://127.0.0.1:8000/api/v1/cases [200 OK, 1.18kB, 18ms]
+  ✓  HTTP 200
+
+→ Case detail
+  GET http://127.0.0.1:8000/api/v1/cases/96d582b5-0f34-4baf-857d-c17e4ef86be2 [200 OK, 711B, 16ms]
+  ✓  HTTP 200
+
+→ Edit case details
+  PATCH http://127.0.0.1:8000/api/v1/cases/96d582b5-0f34-4baf-857d-c17e4ef86be2 [200 OK, 735B, 25ms]
+  ✓  HTTP 200
+  ✓  Case updated
+
+→ Archive case
+  PATCH http://127.0.0.1:8000/api/v1/cases/96d582b5-0f34-4baf-857d-c17e4ef86be2/status [200 OK, 739B, 36ms]
+  ✓  HTTP 200
+  ✓  Case archived
+
+→ Reopen case
+  PATCH http://127.0.0.1:8000/api/v1/cases/96d582b5-0f34-4baf-857d-c17e4ef86be2/status [200 OK, 735B, 30ms]
+  ✓  HTTP 200
+  ✓  Case open
+
+→ Change status
+  PATCH http://127.0.0.1:8000/api/v1/cases/96d582b5-0f34-4baf-857d-c17e4ef86be2/status [200 OK, 742B, 22ms]
+  ✓  HTTP 200
+
+→ Register a sample
+  POST http://127.0.0.1:8000/api/v1/evidence (node:180) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+[201 Created, 2.12kB, 72ms]
+  ✓  HTTP 201
+  ✓  Pending status
+
+→ List case evidence
+  GET http://127.0.0.1:8000/api/v1/evidence?case_id=96d582b5-0f34-4baf-857d-c17e4ef86be2 [200 OK, 1.42kB, 18ms]
+  ✓  HTTP 200
+
+→ Evidence detail
+  GET http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4 [200 OK, 2.12kB, 14ms]
+  ✓  HTTP 200
+
+→ Transfer custody
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/transfer [201 Created, 986B, 40ms]
+  ✓  HTTP 201
+
+→ Access
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/access [201 Created, 875B, 29ms]
+  ✓  HTTP 201
+
+→ Examination
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/examine [201 Created, 762B, 69ms]
+  ✓  HTTP 201
+
+→ Verify stored evidence
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/verify [200 OK, 1.1kB, 48ms]
+  ✓  HTTP 200
+  ✓  GCM and both hashes pass
+
+→ Compare original.txt
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/verify-copy [200 OK, 1.13kB, 131ms]
+  ✓  HTTP 200
+  ✓  Expected MATCH
+
+→ Compare changed.txt
+  POST http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/verify-copy [200 OK, 1.14kB, 23ms]
+  ✓  HTTP 200
+  ✓  Expected MISMATCH
+
+→ Working copy
+  GET http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/download [200 OK, 531B, 19ms]
+  ✓  HTTP 200
+  ✓  Original content
+
+→ Custody sequence
+  GET http://127.0.0.1:8000/api/v1/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4/custody [200 OK, 5.38kB, 17ms]
+  ✓  HTTP 200
+  ✓  All eight events in order
+
+→ Workspace custody
+  GET http://127.0.0.1:8000/api/v1/dashboard/custody [200 OK, 5.71kB, 12ms]
+  ✓  HTTP 200
+
+→ Evidence report
+  GET http://127.0.0.1:8000/api/v1/reports/evidence/1254c99f-6bc3-4616-9081-d09f126c23c4?format=JSON [200 OK, 7.62kB, 120ms]
+  ✓  HTTP 200
+  ✓  Report with valid chain
+
+→ Case summary
+  GET http://127.0.0.1:8000/api/v1/reports/case/96d582b5-0f34-4baf-857d-c17e4ef86be2?format=PDF [200 OK, 3.52kB, 57ms]
+  ✓  HTTP 200
+  ✓  PDF response
+
+→ Export history
+  GET http://127.0.0.1:8000/api/v1/reports [200 OK, 1.22kB, 9ms]
+  ✓  HTTP 200
+
+→ Audit log
+  GET http://127.0.0.1:8000/api/v1/audit?limit=10 [200 OK, 8.81kB, 7ms]
+  ✓  HTTP 200
+
+→ Verify audit chain
+  GET http://127.0.0.1:8000/api/v1/audit/verify [200 OK, 9.51kB, 16ms]
+  ✓  HTTP 200
+  ✓  Chain valid
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                34 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                34 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 2 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                53 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2.6s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 59.83kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 57ms [min: 7ms, max: 333ms, s.d.: 72ms] │
+└────────────────────────────────────────────────────────────────┘

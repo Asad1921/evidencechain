@@ -1,0 +1,13 @@
+PostgreSQL with Alembic migrations 0001 and 0002
+PASS  Canonical report digest matches.
+PASS  Sample file ssh-auth-2026-12-10.log 275 bytes.
+      Recorded SHA-256 0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e
+PASS  Matching bytes and both digests in PostgreSQL and HTML for incident-brief-001.pdf
+PASS  Matching bytes and both digests in PostgreSQL and HTML for terminal-WS-04.png
+PASS  Matching bytes and both digests in PostgreSQL and HTML for ssh-auth-2026-12-10.log
+PASS  Public API reference excludes disabled test operations
+      Custody timeline ['ACQUIRED', 'TRANSFERRED', 'EXAMINED', 'VERIFIED']
+      Audit status VALID
+      Database 16.2
+PASS  Append-only trigger enforced for audit_log
+PASS  Append-only trigger enforced for custody_events

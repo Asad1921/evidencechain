@@ -1,0 +1,1 @@
+"""EvidenceChain FastAPI application package."""

@@ -1,0 +1,894 @@
+{
+  "info": {
+    "name": "EvidenceChain lab walkthrough",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set labPassword privately. Use the unzipped project as the working directory. Creates one synthetic case per run. Also creates and disables a synthetic reviewer."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "labPassword",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Service health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Database ready\", () => pm.expect(pm.response.json().database === \"ok\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in to the lab",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{loginBody}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"loginBody\", JSON.stringify({username:\"admin\", password:pm.variables.get(\"labPassword\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Admin role\", () => pm.expect(pm.response.json().role === \"ADMIN\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find the analyst",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users/directory"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"analystId\", pm.response.json().find(u=>u.username===\"analyst\").id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add an auditor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{profileBody}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const username = \"reviewer_\" + pm.variables.replaceIn(\"{{$guid}}\");",
+              "const password = pm.variables.replaceIn(\"{{$guid}}\");",
+              "pm.variables.set(\"profileBody\", JSON.stringify({username,password,full_name:\"Lab Reviewer\",email:username+\"@example.test\",role:\"AUDITOR\"}));",
+              "pm.variables.set(\"reviewerLogin\", JSON.stringify({username,password}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reviewerId\", pm.response.json().id);",
+              "pm.test(\"No credentials in output\", () => pm.expect(!(\"password_hash\" in pm.response.json()) && !(\"password\" in pm.response.json())).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in as new user",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{reviewerLogin}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Auditor assigned\", () => pm.expect(pm.response.json().user.role===\"AUDITOR\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change role",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/{{reviewerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"ANALYST\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Role updated\", () => pm.expect(pm.response.json().role===\"ANALYST\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disable test account",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/users/{{reviewerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_active\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Access disabled\", () => pm.expect(pm.response.json().is_active===false).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disabled account cannot sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{reviewerLogin}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"30 UTC days\", () => pm.expect(pm.response.json().activity.length===30).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create case",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cases",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"case_number\": \"LAB-{{$timestamp}}-{{$randomInt}}\",\n  \"title\": \"Postman lab handover\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"caseId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List cases",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cases"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Case detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cases/{{caseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit case details",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/cases/{{caseId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman handover reviewed\",\n  \"description\": \"Controlled lab review\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Case updated\", () => pm.expect(pm.response.json().title===\"Postman handover reviewed\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Archive case",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/cases/{{caseId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"ARCHIVED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Case archived\", () => pm.expect(pm.response.json().status===\"ARCHIVED\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reopen case",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/cases/{{caseId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"OPEN\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Case open\", () => pm.expect(pm.response.json().status===\"OPEN\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/cases/{{caseId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register a sample",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "case_id",
+              "type": "text",
+              "value": "{{caseId}}"
+            },
+            {
+              "key": "description",
+              "type": "text",
+              "value": "Generated session sample"
+            },
+            {
+              "key": "source_device",
+              "type": "text",
+              "value": "WS-07"
+            },
+            {
+              "key": "acquisition_method",
+              "type": "text",
+              "value": "Read-only export"
+            },
+            {
+              "key": "acquisition_location",
+              "type": "text",
+              "value": "Lab 04"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/original.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"evidenceId\", pm.response.json().id);",
+              "pm.test(\"Pending status\", () => pm.expect(pm.response.json().last_verification_status === null).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List case evidence",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/evidence?case_id={{caseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evidence detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfer custody",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/transfer",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to_user_id\": \"{{analystId}}\",\n  \"reason\": \"Review the device identifier\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Access",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/access",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_type\": \"ACCESSED\",\n  \"reason\": \"Review of the working copy\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Examination",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/examine",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tool_name\": \"Lab viewer\",\n  \"findings\": \"Device WS-07 is listed in the sample.\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify stored evidence",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/verify"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"GCM and both hashes pass\", () => pm.expect(pm.response.json().match && pm.response.json().gcm_authenticated).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare original.txt",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/verify-copy",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/original.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected MATCH\", () => pm.expect(pm.response.json().status === \"MATCH\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compare changed.txt",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/verify-copy",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/changed.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected MISMATCH\", () => pm.expect(pm.response.json().status === \"MISMATCH\").to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Working copy",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/download"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Original content\", () => pm.expect(pm.response.text().includes(\"WS-07\")).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Custody sequence",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/evidence/{{evidenceId}}/custody"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"All eight events in order\", () => pm.expect(pm.response.json().length===8 && pm.response.json().every((r,i)=>r.sequence_number===i+1)).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspace custody",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard/custody"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Evidence report",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/evidence/{{evidenceId}}?format=JSON"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Report with valid chain\", () => pm.expect(pm.response.json().audit_chain_verification.valid && pm.response.json().report_sha256.length===64).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Case summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/case/{{caseId}}?format=PDF"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"PDF response\", () => pm.expect(pm.response.headers.get(\"Content-Type\").includes(\"application/pdf\")).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit log",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/audit?limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify audit chain",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/audit/verify"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Chain valid\", () => pm.expect(pm.response.json().valid).to.equal(true));",
+              "pm.collectionVariables.unset(\"token\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

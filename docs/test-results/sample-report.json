@@ -1,0 +1,121 @@
+{
+  "report_metadata": {
+    "report_code": "RPT-20261222162223-389436",
+    "system": "EvidenceChain \u2014 Digital Evidence Management",
+    "generated_at": "2026-12-22T16:22:23.167066+00:00",
+    "generated_by": "Ayesha Tariq (@admin, ADMIN)"
+  },
+  "case": {
+    "id": "82a619bd-9728-4952-8d8a-a32a81117a59",
+    "case_number": "CASE-2026-001",
+    "title": "SSH sign-in review",
+    "status": "IN_PROGRESS",
+    "description": "Review two failed sign-ins on SRV-02 against the terminal capture and incident brief."
+  },
+  "evidence": {
+    "id": "ee91ec1c-c182-415c-9c4b-519319e16fe0",
+    "evidence_code": "EVD-2026-0001",
+    "description": "Authentication events from SRV-02 on 10 December 2026.",
+    "source_device": "SRV-02",
+    "acquisition_method": "Read-only log export",
+    "acquisition_location": "Server room \u00b7 Rack B",
+    "acquired_at": "2026-12-17T16:22:21.543676+00:00",
+    "acquired_by": "Sana Malik (@custodian, EVIDENCE_CUSTODIAN)",
+    "current_custodian": "Hamza Raza (@analyst, ANALYST)",
+    "current_status": "VERIFIED",
+    "original_filename": "ssh-auth-2026-12-10.log",
+    "mime_type": "text/plain",
+    "file_size_bytes": 275,
+    "sha256_hash": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+    "sha512_hash": "c3a69f49443484c4820077598d0b5d233f323bd92be7f7609313292f14bea08c3a3dadc5a1241bded76bca8f6f987a745deac05ae8ef6ab9f0d55fc24083d124",
+    "encryption_algorithm": "AES-256-GCM",
+    "encryption_nonce_hex": "de7466c9063d2923c7ef56bf"
+  },
+  "integrity_verification": {
+    "evidence_id": "ee91ec1c-c182-415c-9c4b-519319e16fe0",
+    "evidence_code": "EVD-2026-0001",
+    "status": "MATCH",
+    "match": true,
+    "gcm_authenticated": true,
+    "expected_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+    "computed_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+    "expected_sha512": "c3a69f49443484c4820077598d0b5d233f323bd92be7f7609313292f14bea08c3a3dadc5a1241bded76bca8f6f987a745deac05ae8ef6ab9f0d55fc24083d124",
+    "computed_sha512": "c3a69f49443484c4820077598d0b5d233f323bd92be7f7609313292f14bea08c3a3dadc5a1241bded76bca8f6f987a745deac05ae8ef6ab9f0d55fc24083d124",
+    "verified_at": "2026-12-22T16:22:23.167184+00:00",
+    "message": "AES-256-GCM authentication tag valid and SHA-256/SHA-512 hashes match registered digests."
+  },
+  "audit_chain_verification": {
+    "status": "VALID",
+    "valid": true,
+    "total_entries": 6,
+    "verified_count": 6,
+    "first_broken_index": null,
+    "failure_reason": null
+  },
+  "custody_timeline": [
+    {
+      "sequence_number": 1,
+      "event_type": "ACQUIRED",
+      "actor": "Sana Malik (@custodian, EVIDENCE_CUSTODIAN)",
+      "actor_role": "EVIDENCE_CUSTODIAN",
+      "from_user": null,
+      "to_user": "Sana Malik (@custodian, EVIDENCE_CUSTODIAN)",
+      "reason": "Initial acquisition and sealing",
+      "tool_used": null,
+      "notes": "Read-only log export \u00b7 Server room \u00b7 Rack B",
+      "evidence_hash_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+      "occurred_at": "2026-12-17T16:22:21.543676+00:00"
+    },
+    {
+      "sequence_number": 2,
+      "event_type": "TRANSFERRED",
+      "actor": "Sana Malik (@custodian, EVIDENCE_CUSTODIAN)",
+      "actor_role": "EVIDENCE_CUSTODIAN",
+      "from_user": "Sana Malik (@custodian, EVIDENCE_CUSTODIAN)",
+      "to_user": "Hamza Raza (@analyst, ANALYST)",
+      "reason": "Assigned for log timeline examination",
+      "tool_used": null,
+      "notes": null,
+      "evidence_hash_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+      "occurred_at": "2026-12-18T16:22:21.543676+00:00"
+    },
+    {
+      "sequence_number": 3,
+      "event_type": "EXAMINED",
+      "actor": "Hamza Raza (@analyst, ANALYST)",
+      "actor_role": "ANALYST",
+      "from_user": null,
+      "to_user": null,
+      "reason": "Reviewed SSH sign-in times",
+      "tool_used": "Log viewer 1.0",
+      "notes": "Two failed SSH sign-ins from 198.51.100.42 occurred seven seconds apart.",
+      "evidence_hash_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+      "occurred_at": "2026-12-19T16:52:21.543676+00:00"
+    },
+    {
+      "sequence_number": 4,
+      "event_type": "VERIFIED",
+      "actor": "Zainab Noor (@auditor, AUDITOR)",
+      "actor_role": "AUDITOR",
+      "from_user": null,
+      "to_user": null,
+      "reason": "Stored copy integrity check",
+      "tool_used": null,
+      "notes": "AES-256-GCM authentication tag valid and SHA-256/SHA-512 hashes match registered digests.",
+      "evidence_hash_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+      "occurred_at": "2026-12-22T16:22:21.543676+00:00"
+    }
+  ],
+  "examination_notes": [
+    {
+      "id": "d2d30f2f-193f-483f-a66c-7424191b5284",
+      "analyst": "Hamza Raza (@analyst, ANALYST)",
+      "tool_name": "Log viewer",
+      "tool_version": "1.0",
+      "findings": "Two failed SSH sign-ins from 198.51.100.42 occurred seven seconds apart.",
+      "working_copy_hash_sha256": "0eb753797c783cb69f1cad7949251ef2d85de865358b83a8c7269f1398d4288e",
+      "examined_at": "2026-12-19T16:52:21.543676+00:00"
+    }
+  ],
+  "report_sha256": "d75edd5d4a77ebe1142e810a73c8c789236abd55badede75f24b61b79f194609"
+}

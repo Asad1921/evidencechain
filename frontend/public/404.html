@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>EvidenceChain</title>
+  <script>
+    // GitHub Pages SPA redirect — preserves the path so React Router handles it.
+    // Based on the technique from https://github.com/rafgraph/spa-github-pages
+    var l = window.location;
+    var base = l.pathname.split('/')[1]; // repo name segment
+    l.replace(
+      l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
+      '/' + base + '/?p=' + encodeURIComponent(l.pathname.slice(base.length + 2) + l.search) +
+      (l.hash ? '&h=' + l.hash.slice(1) : '')
+    );
+  </script>
+</head>
+<body></body>
+</html>

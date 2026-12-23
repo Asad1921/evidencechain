@@ -1,0 +1,13 @@
+FastAPI + PostgreSQL with a production React build in Chromium
+PASS  Login, dashboard date range and theme
+PASS  Add user, password change, disabled login, reactivation, password reset and role change
+PASS  Edit, archive, block registration and reopen a case
+PASS  New case, registration, pending status
+PASS  Transfer, access, examination and ordered timeline
+PASS  original.txt → Hashes match
+PASS  changed.txt → Hash mismatch
+PASS  Stored verification and byte-for-byte working copy
+PASS  Forensic PDF, export history and verified audit JSON
+PASS  Workspace search, sign out and auditor view
+PASS  Phone viewport on seven pages
+PASS  No uncaught browser errors

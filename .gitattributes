@@ -1,0 +1,6 @@
+samples/*.txt text eol=lf
+*.pdf binary
+*.png binary
+*.sh text eol=lf
+# Bundled Vite output includes byte-sensitive PDF literals and embedded fonts.
+EvidenceChain-Preview.html binary

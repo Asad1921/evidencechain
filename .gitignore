@@ -1,0 +1,42 @@
+# Environment & secrets (NEVER commit real keys, passwords, or .env)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+keys/
+secrets/
+
+# Evidence encrypted storage & generated reports (do not commit sample runtime uploads)
+evidence_storage/
+backend/evidence_storage/
+reports_output/
+backend/reports_output/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+frontend/tour-dist/

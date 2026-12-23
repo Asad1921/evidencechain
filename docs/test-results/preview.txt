@@ -1,0 +1,28 @@
+PASS  Login, dashboard date range and theme
+PASS  Add user, password change, disabled login, reactivation, password reset and role change
+PASS  Edit, archive, block registration and reopen a case
+PASS  New case, registration, pending status
+PASS  Transfer, access, examination and ordered timeline
+PASS  original.txt → Hashes match
+PASS  changed.txt → Hash mismatch
+PASS  Stored verification and byte-for-byte working copy
+PASS  Forensic PDF, export history and verified audit JSON
+PASS  Workspace search, sign out and auditor view
+PASS  Phone viewport on seven pages
+PASS  No uncaught browser errors
+PASS  Mobile sign-in, administrator dashboard and Add user dialog
+PASS  All three embedded evidence files verify in the case report
+PASS  Storage and release entries
+
+Layout measurements show scroll width, viewport width, scroll height and viewport height in CSS pixels.
+page 1 Who handled the file, and did its contents change? [1280, 1280, 720, 720]
+page 2 How a file reaches the vault [1280, 1280, 720, 720]
+page 3 From acquisition to a forensic report [1280, 1280, 720, 720]
+page 4 What happens to a 42-byte log? [1280, 1280, 720, 720]
+page 5 Who can perform each action? [1280, 1280, 720, 720]
+page 6 How a changed entry is detected [1280, 1280, 720, 720]
+page 7 One changed byte, two different digests [1280, 1280, 720, 720]
+page 8 What the examiner can verify [1280, 1280, 720, 720]
+page 9 From a sign-in alert to an audit report [1280, 1280, 720, 720]
+PASS  Sign-in, workspace and presentation wording. All pages opened.
+errors []

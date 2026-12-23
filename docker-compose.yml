@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-evidencechain}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 start.py}
+      POSTGRES_DB: ${POSTGRES_DB:-evidencechain_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-evidencechain}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-evidencechain_db}
+      EVIDENCE_STORAGE_DIR: /app/evidence_storage
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - evidence_data:/app/evidence_storage
+    tmpfs:
+      - /tmp
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u, json; assert json.load(u.urlopen('http://localhost:8000/api/v1/health'))['status']=='ok'"]
+      interval: 4s
+      timeout: 5s
+      retries: 20
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:80"
+volumes:
+  postgres_data:
+  evidence_data:
